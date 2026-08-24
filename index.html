@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>កម្រងលំហាត់ពហុធា - ចាន់ សុខហេង</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --gold: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --dark-gold: #b38728;
+            --black: #0a0a0a;
+            --soft-gold: #fcf6ba;
+        }
+
+        /* ប្រព័ន្ធការពារការ Copy និង Select */
+        * {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: var(--black);
+            background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            color: white; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 92%; max-width: 800px; background: rgba(20, 20, 20, 0.98);
+            border: 2px solid #bf953f; border-radius: 20px; padding: 30px;
+            box-shadow: 0 0 50px rgba(191, 149, 63, 0.3); text-align: center;
+        }
+
+        h1 {
+            font-family: 'Moul', cursive; background: var(--gold);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-size: clamp(18px, 5vw, 24px); margin-bottom: 25px; line-height: 1.6;
+        }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { color: var(--soft-gold); display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
+        input, select {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--dark-gold);
+            background: #151515; color: white; box-sizing: border-box; outline: none; font-family: 'Kantumruy Pro';
+        }
+
+        .btn {
+            background: var(--gold); color: black; padding: 12px 30px; border: none;
+            border-radius: 50px; font-weight: bold; font-size: clamp(14px, 4vw, 18px); cursor: pointer;
+            margin-top: 15px; transition: 0.3s;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Quiz UI */
+        .q-text { font-size: clamp(1.1em, 4vw, 1.3em); margin-bottom: 25px; line-height: 1.5; text-align: left; color: #fff; }
+        .options { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 600px) { .options { grid-template-columns: 1fr 1fr; } }
+        
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(191, 149, 63, 0.4);
+            color: white; padding: 15px; border-radius: 12px; cursor: pointer;
+            transition: 0.2s; font-size: 1em; text-align: left; font-family: 'Kantumruy Pro';
+        }
+        .opt-btn:active { background: rgba(191, 149, 63, 0.3); }
+
+        /* Certificate */
+        #cert-area {
+            background: #000; padding: clamp(20px, 5vw, 40px); border: 10px double #bf953f;
+            color: #fcf6ba; position: relative;
+        }
+        .score-circle {
+            width: 120px; height: 120px; border: 4px solid gold; border-radius: 50%;
+            margin: 20px auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(#222, #000); box-shadow: 0 0 20px gold;
+        }
+        .score-val { font-size: 35px; font-weight: bold; color: gold; line-height: 1; }
+        
+        #loading-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 20000; justify-content: center; align-items: center;
+            color: gold; font-family: 'Moul';
+        }
+
+        .footer-name { margin-top: 25px; border-top: 1px solid #333; padding-top: 10px; color: var(--dark-gold); font-size: 0.85em; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="loading-overlay">កំពុងរក្សាទុកទិន្នន័យ...</div>
+
+    <div id="main-container" class="container">
+        <!-- ផ្ទាំងបញ្ចូលព័ត៌មាន -->
+        <div id="screen-info">
+            <h1>កម្រងលំហាត់ពហុធា ពហុជ្រើស</h1>
+            <div class="input-group">
+                <label>ឈ្មោះសិស្ស៖</label>
+                <input type="text" id="stu-name" placeholder="បញ្ចូលឈ្មោះពេញ..." autocomplete="off">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label>ភេទ៖</label>
+                    <select id="stu-gender">
+                        <option value="ប្រុស">ប្រុស</option>
+                        <option value="ស្រី">ស្រី</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>ថ្នាក់ទី១០៖</label>
+                    <select id="stu-grade">
+                        <option value="A">A</option><option value="B">B</option>
+                        <option value="C">C</option><option value="D">D</option><option value="E">E</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>មកពីសាលា៖</label>
+                <input type="text" id="stu-school" placeholder="ឈ្មោះវិទ្យាល័យ..." autocomplete="off">
+            </div>
+            <p style="color: #bf953f; font-weight: bold; margin: 10px 0;">រៀបរៀងដោយ ចាន់ សុខហេង</p>
+            <button class="btn" onclick="startQuiz()">ចូលធ្វើលំហាត់</button>
+        </div>
+
+        <!-- ផ្ទាំងសំណួរ -->
+        <div id="screen-quiz" class="hidden">
+            <div id="q-label" style="color: gold; font-weight: bold; margin-bottom: 10px;"></div>
+            <div class="q-text" id="q-text"></div>
+            <div class="options" id="options-container"></div>
+            <div class="footer-name">រៀបរៀងដោយ ចាន់ សុខហេង</div>
+        </div>
+
+        <!-- ផ្ទាំងវិញ្ញាបនបត្រ -->
+        <div id="screen-result" class="hidden">
+            <div id="cert-area">
+                <div style="font-family: 'Moul'; font-size: clamp(18px, 4vw, 22px); margin-bottom: 15px;">វិញ្ញាបនបត្របញ្ជាក់លទ្ធផល</div>
+                <div style="text-align: left; line-height: 2; font-size: 0.95em;">
+                    ឈ្មោះសិស្ស៖ <b id="res-name"></b> | ភេទ៖ <b id="res-gender"></b><br>
+                    មកពីថ្នាក់ទី១០ <b id="res-grade"></b> នៃ <b id="res-school"></b><br>
+                    បានបញ្ចប់ការតេស្តសមត្ថភាពលើវិញ្ញាសា "ពហុធា" សរុប ៥៥ លំហាត់។
+                    <div class="score-circle">
+                        <span class="score-val" id="res-score"></span>
+                        <span style="font-size: 12px; color: #ccc;">ពិន្ទុ / ៥៥</span>
+                    </div>
+                    កម្រិតសមត្ថភាព៖ <span id="res-rank" style="color: gold; font-weight: bold;"></span><br>
+                    កាលបរិច្ឆេទ៖ <b id="res-date"></b>
+                </div>
+                <div style="text-align: right; margin-top: 30px;">
+                    អ្នករៀបរៀង<br><br><br>
+                    <b>ចាន់ សុខហេង</b>
+                </div>
+            </div>
+            <button class="btn" onclick="downloadResult()">ទាញយករូបភាពលទ្ធផល</button>
+            <div class="footer-name" style="border: none;">រៀបរៀងដោយ ចាន់ សុខហេង</div>
+        </div>
+    </div>
+
+    <script>
+        // === ការតភ្ជាប់ Google Sheet ប្រើ Link ថ្មីរបស់អ្នក ===
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwjZV7YDBbRHu00rB6GP12GX91oJsg1-pYwJ4bv0d7mp61Jb2gY_roKlBkTN1bwm9xYjQ/exec';
+        
+        let currentQ = 0, score = 0, isStarted = false, securityReady = false, student = {};
+
+        // Security Logic
+        function handleSecurityViolation() {
+            if (isStarted && securityReady) {
+                alert("បម្រាម៖ អ្នកបានចាកចេញពីកម្មវិធី ឬបំបែកអេក្រង់! ប្រព័ន្ធនឹង Reset ទៅផ្ទាំងដើមវិញ។");
+                location.reload();
+            }
+        }
+        window.onblur = handleSecurityViolation;
+        document.addEventListener("visibilitychange", () => { if (document.hidden) handleSecurityViolation(); });
+
+        const quizDB = [
+            { q: "ផលបូកឯកធា 12x³ + 8x³ គឺស្មើនឹងប៉ុន្មាន?", a: ["20x³", "20x⁶", "96x³", "4x³"], c: "20x³" },
+            { q: "ផលដកឯកធា 15ab² - 20ab² គឺស្មើនឹងប៉ុន្មាន?", a: ["-5ab²", "5ab²", "-5a²b⁴", "35ab²"], c: "-5ab²" },
+            { q: "ចូរសម្រួលកន្សោមឯកធា -6m²n - 9m²n ។", a: ["-15m²n", "15m⁴n²", "-3m²n", "3m²n"], c: "-15m²n" },
+            { q: "តើលទ្ធផលនៃកន្សោម 7/3 a² + 2/3 a² ស្មើនឹងប៉ុន្មាន?", a: ["3a²", "14/9 a⁴", "5/3 a²", "9/6 a²"], c: "3a²" },
+            { q: "សម្រួលកន្សោម (3x²y) + (-7x²y) - (-2x²y) ទទួលបាន៖", a: ["-2x²y", "2x²y", "-8x²y", "-6x²y"], c: "-2x²y" },
+            { q: "ផលគុណឯកធា 7x³ × (-3x⁵) គឺ៖", a: ["-21x⁸", "21x⁸", "-21x¹៥", "4x⁸"], c: "-21x⁸" },
+            { q: "គណនាផលគុណ (-4a²b) × (-5ab³) ទទួលបាន៖", a: ["20a³b⁴", "-20a³b⁴", "20a³b³", "-9a³b⁴"], c: "20a³b⁴" },
+            { q: "ផលចែកឯកធា 12x⁵ / 3x² ស្មើនឹងប៉ុន្មាន?", a: ["4x³", "4x⁵", "9x³", "4x².⁵"], c: "4x³" },
+            { q: "គណនាផលចែក -15a⁴ / 5a ៖", a: ["-3a³", "-3a⁴", "3a³", "-3a⁵"], c: "-3a³" },
+            { q: "ផលចែក -20x⁶ / -4x³ គឺ៖", a: ["5x³", "5x²", "-5x³", "-5x²"], c: "5x³" },
+            { q: "បើ P(x)=4x²-5x+3 និង Q(x)=-2x²+3x-7 រក P(x)+Q(x)៖", a: ["2x²-2x-4", "6x²-8x+10", "2x²-8x-4", "-2x²-2x+4"], c: "2x²-2x-4" },
+            { q: "ពីពហុធាខាងលើ តើផលដក P(x) - Q(x) ស្មើនឹងប៉ុន្មាន?", a: ["6x²-8x+10", "2x²-2x-4", "6x²-2x-4", "2x²-8x+10"], c: "6x²-8x+10" },
+            { q: "ផលបូកកន្សោមពហុធា (3x²-5x+4) + (2x²+7x-6) គឺ៖", a: ["5x²+2x-2", "5x²-12x-2", "x²+2x+2", "5x²+2x+10"], c: "5x²+2x-2" },
+            { q: "ផលដកកន្សោមពហុធា (5y³-2y²+1) - (3y³-4y²-7) គឺ៖", a: ["2y³+2y²+8", "2y³+2y²-6", "8y³-6y²-6", "2y³-6y²+8"], c: "2y³+2y²+8" },
+            { q: "សម្រួលកន្សោមពហុធា (2x²-3x) + (x²+5) - (4x²-x+2) ទទួលបាន៖", a: ["-x²-2x+3", "7x²-4x+7", "-x²+4x+3", "x²-2x-3"], c: "-x²-2x+3" },
+            { q: "ផលគុណឯកធានឹងពហុធា 3x(2x² - 4x + 5) គឺ៖", a: ["6x³-12x²+15x", "5x³-x²+8x", "6x³-4x+5", "6x²-12x+15"], c: "6x³-12x²+15x" },
+            { q: "ការពន្លាតកន្សោមពហុធា (2x + 3)(x - 4) ផ្តល់ឱ្យបាន៖", a: ["2x²-5x-12", "2x²+11x-12", "2x²-11x-12", "2x²+5x-12"], c: "2x²-5x-12" },
+            { q: "គណនាផលគុណពហុធា (x + 2)(x + 5) ទទួលបាន៖", a: ["x²+7x+10", "x²+10x+7", "x²+3x+10", "x²-7x+10"], c: "x²+7x+10" },
+            { q: "ពន្លាតកន្សោម (2a - 3)(a + 4) ស្មើនឹង៖", a: ["2a²+5a-12", "2a²+11a-12", "2a²-5a-12", "2a²-11a+12"], c: "2a²+5a-12" },
+            { q: "ផលគុណពហុធា (x - 3)(x² + 3x + 9) ស្មើនឹង៖", a: ["x³ - 27", "x³ + 27", "x³ - 9x² + 27", "x³ - 3x² - 27"], c: "x³ - 27" },
+            { q: "ពន្លាតកន្សោម (x + 5)² ស្មើនឹង៖", a: ["x²+10x+25", "x²+25", "x²-10x+25", "x²+5x+25"], c: "x²+10x+25" },
+            { q: "ពន្លាតកន្សោម (y - 6)² ស្មើនឹង៖", a: ["y²-12y+36", "y²-36", "y²+12y+36", "y²-6y+36"], c: "y²-12y+36" },
+            { q: "ផលគុណកន្សោម (a - 7)(a + 7) ស្មើនឹង៖", a: ["a²-49", "a²-14a-49", "a²+49", "a²-14a+49"], c: "a²-49" },
+            { q: "ពន្លាតកន្សោម (3x + 2)² ទទួលបាន៖", a: ["9x²+12x+4", "9x²+4", "9x²+6x+4", "3x²+12x+4"], c: "9x²+12x+4" },
+            { q: "ពន្លាតកន្សោម (4a - 3b)(4a + 3b) ស្មើនឹង៖", a: ["16a²-9b²", "16a²+9b²", "4a²-3b²", "16a²-24ab-9b²"], c: "16a²-9b²" },
+            { q: "ចូរដាក់កន្សោម 2x² + 4x ជាផលគុណកត្តា៖", a: ["2x(x + 2)", "x(2x + 4)", "2(x² + 2x)", "2x²(1 + 2x)"], c: "2x(x + 2)" },
+            { q: "កន្សោម 5a³ - 10a² ដាក់ជាផលគុណកត្តាបាន៖", a: ["5a²(a - 2)", "5a(a² - 2a)", "a²(5a - 10)", "5(a³ - 2a²)"], c: "5a²(a - 2)" },
+            { q: "ដាក់កន្សោម 3x²y - 6xy² ជាផលគុណកត្តា ទទួលបាន៖", a: ["3xy(x - 2y)", "3x(xy - 2y²)", "3xy(x - 2)", "3xy²(x - 2)"], c: "3xy(x - 2y)" },
+            { q: "កន្សោម 4m⁴ - 8m³ + 12m² ដាក់ជាកត្តារួមបាន៖", a: ["4m²(m²-2m+3)", "4m(m³-2m²+3m)", "2m²(2m²-4m+6)", "4(m⁴-2m³+3m²)"], c: "4m²(m²-2m+3)" },
+            { q: "ដាក់កន្សោម a(x + y) - b(x + y) ជាផលគុណកត្តា ៖", a: ["(a - b)(x + y)", "(a + b)(x + y)", "ab(x + y)²", "(a - b)(x - y)"], c: "(a - b)(x + y)" },
+            { q: "ដាក់កន្សោម x² + 6x + 9 ជាផលគុណកត្តា៖", a: ["(x + 3)²", "(x - 3)²", "(x + 9)(x + 1)", "(x + 3)(x - 3)"], c: "(x + 3)²" },
+            { q: "ដាក់កន្សោមវិភាគ x² - 8x + 16 ជាកត្តា៖", a: ["(x - 4)²", "(x - 4)(x + 4)", "(x + 4)²", "(x - 8)²"], c: "(x - 4)²" },
+            { q: "កន្សោម x² - 25 ដាក់ជាផលគុណកត្តាបាន៖", a: ["(x - 5)(x + 5)", "(x - 5)²", "(x + 5)²", "(x - 25)(x + 1)"], c: "(x - 5)(x + 5)" },
+            { q: "ដាក់កន្សោម 4x² - 9 ជាផលគុណកត្តា៖", a: ["(2x - 3)(2x + 3)", "(2x - 3)²", "(4x - 3)(4x + 3)", "(2x - 9)(2x + 1)"], c: "(2x - 3)(2x + 3)" },
+            { q: "កន្សោម 9a² - 12ab + 4b² ដាក់ជាផលគុណកត្តាបាន៖", a: ["(3a - 2b)²", "(3a + 2b)²", "(3a - 2b)(3a + 2b)", "(9a - 2b)²"], c: "(3a - 2b)²" },
+            { q: "ដាក់កន្សោម x² + 5x + 6 ជាផលគុណកត្តា៖", a: ["(x + 2)(x + 3)", "(x + 1)(x + 6)", "(x - 2)(x - 3)", "(x + 2)(x - 3)"], c: "(x + 2)(x + 3)" },
+            { q: "ដាក់កន្សោម x² - 7x + 12 ជាផលគុណកត្តា៖", a: ["(x - 3)(x - 4)", "(x + 3)(x + 4)", "(x - 2)(x - 6)", "(x - 1)(x - 12)"], c: "(x - 3)(x - 4)" },
+            { q: "ដាក់កន្សោម x² + 2x - 15 ជាផលគុណកត្តា៖", a: ["(x - 3)(x + 5)", "(x + 3)(x - 5)", "(x - 3)(x - 5)", "(x + 3)(x + 5)"], c: "(x - 3)(x + 5)" },
+            { q: "ដាក់កន្សោម x² - 4x - 21 ជាផលគុណកត្តា៖", a: ["(x - 7)(x + 3)", "(x + 7)(x - 3)", "(x - 7)(x - 3)", "(x + 7)(x + 3)"], c: "(x - 7)(x + 3)" },
+            { q: "ដាក់កន្សោម x² - 9x + 18 ជាផលគុណកត្តា៖", a: ["(x - 3)(x - 6)", "(x + 3)(x + 6)", "(x - 2)(x - 9)", "(x - 3)(x + 6)"], c: "(x - 3)(x - 6)" },
+            { q: "ដាក់កន្ោម 2x² + 5x + 3 ជាផលគុណកត្តា៖", a: ["(2x + 3)(x + 1)", "(2x + 1)(x + 3)", "(2x - 3)(x - 1)", "(2x - 1)(x - 3)"], c: "(2x + 3)(x + 1)" },
+            { q: "ដាក់កន្សោម 3x² - 10x + 3 ជាផលគុណកត្តា៖", a: ["(3x - 1)(x - 3)", "(3x + 1)(x + 3)", "(3x - 3)(x - 1)", "(3x - 9)(x - 1)"], c: "(3x - 1)(x - 3)" },
+            { q: "ដាក់កន្សោម 2x² + 7x + 3 ជាផលគុណកត្តា៖", a: ["(2x + 1)(x + 3)", "(2x + 3)(x + 1)", "(2x - 1)(x - 3)", "(x + 1)(2x + 3)"], c: "(2x + 1)(x + 3)" },
+            { q: "ដាក់កន្សោម 4x² - 4x - 3 ជាផលគុណកត្តា៖", a: ["(2x - 3)(2x + 1)", "(2x + 3)(2x - 1)", "(4x - 3)(x + 1)", "(2x - 3)(x + 1)"], c: "(2x - 3)(2x + 1)" },
+            { q: "ដាក់កន្សោម 5x² + 13x + 6 ជាផលគុណកត្តា៖", a: ["(5x + 2)(x + 3)", "(5x + 3)(x + 2)", "(5x - 3)(x - 2)", "(5x + 6)(x + 1)"], c: "(5x + 2)(x + 3)" },
+            { q: "ផលចែកនៃពហុធា (x² + 5x + 6) ÷ (x + 2) គឺ៖", a: ["x + 3", "x - 3", "x + 2", "x - 2"], c: "x + 3" },
+            { q: "ចែកពហុធា (x² - 7x + 12) ÷ (x - 3) ទទួលបាន៖", a: ["x - 4", "x + 4", "x - 3", "x + 3"], c: "x - 4" },
+            { q: "ផលចែក (2x² + 5x + 3) ÷ (x + 1) ស្មើនឹង៖", a: ["2x + 3", "2x - 3", "x + 3", "2x + 1"], c: "2x + 3" },
+            { q: "ផលចែកនៃ (x² - 4) ÷ (x - 2) គឺ៖", a: ["x + 2", "x - 2", "x + 4", "2x"], c: "x + 2" },
+            { q: "ចែកពហុធា (3x² - 10x + 3) ÷ (x - 3) ទទួលបាន៖", a: ["3x - 1", "3x + 1", "x - 3", "x - 1"], c: "3x - 1" },
+            { q: "ផលចែកនៃពហុធា (x³ - 8) ÷ (x² + 2x + 4) គឺ៖", a: ["x - 2", "x + 2", "x² - 2", "x - 4"], c: "x - 2" },
+            { q: "ចែកពហុធា (x³ + 27) ÷ (x² - 3x + 9) ទទួលបាន៖", a: ["x + 3", "x - 3", "x² + 3", "x + 9"], c: "x + 3" },
+            { q: "គណនាផលចែក (2x³ - 3x² - 3x + 2) ÷ (x² - x - 2) ៖", a: ["2x - 1", "2x + 1", "x - 2", "2x - 3"], c: "2x - 1" },
+            { q: "ផលចែកនៃ (x³ - 3x² + 5x - 3) ÷ (x² - x + 1) គឺ៖", a: ["x - 3", "x + 3", "x - 1", "x + 1"], c: "x - 3" },
+            { q: "ចែកពហុធា (x⁴ - 1) ÷ (x² + 1) ទទួលបាន៖", a: ["x² - 1", "x² + 1", "x - 1", "x + 1"], c: "x² - 1" }
+        ];
+
+        function startQuiz() {
+            const n = document.getElementById('stu-name').value.trim();
+            const s = document.getElementById('stu-school').value.trim();
+            if(!n || !s) return alert("សូមបំពេញព័ត៌មានឱ្យបានគ្រប់គ្រាន់!");
+            student = { 
+                name: n, 
+                gender: document.getElementById('stu-gender').value, 
+                grade: document.getElementById('stu-grade').value, 
+                school: s 
+            };
+            document.getElementById('screen-info').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            isStarted = true;
+            setTimeout(() => { securityReady = true; }, 1500);
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizDB[currentQ];
+            document.getElementById('q-label').innerText = `សំណួរទី ${currentQ + 1} / ៥៥`;
+            document.getElementById('q-text').innerText = q.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            [...q.a].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn'; btn.innerText = opt;
+                btn.onclick = () => { if(opt === q.c) score++; currentQ++; if(currentQ < quizDB.length) showQuestion(); else submitAndFinish(); };
+                container.appendChild(btn);
+            });
+        }
+
+        async function submitAndFinish() {
+            securityReady = false; 
+            document.getElementById('loading-overlay').style.display = 'flex';
+            
+            // ទិន្នន័យដែលបញ្ជូនទៅ Google Apps Script
+            const payload = { 
+                name: student.name, 
+                gender: student.gender, 
+                grade: student.grade, 
+                school: student.school, 
+                score: score 
+            };
+
+            try {
+                await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    cache: 'no-cache',
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) { console.error("Error sending data:", e); }
+
+            document.getElementById('loading-overlay').style.display = 'none';
+            showResult();
+        }
+
+        function showResult() {
+            isStarted = false;
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('res-name').innerText = student.name;
+            document.getElementById('res-gender').innerText = student.gender;
+            document.getElementById('res-grade').innerText = student.grade;
+            document.getElementById('res-school').innerText = student.school;
+            document.getElementById('res-score').innerText = score;
+            document.getElementById('res-date').innerText = new Date().toLocaleDateString('km-KH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('res-rank').innerText = score >= 50 ? "ឆ្នើមបំផុត (Grade A)" : score >= 40 ? "ល្អណាស់ (Grade B)" : score >= 30 ? "ល្អ (Grade C)" : score >= 25 ? "មធ្យម (Grade D)" : "ត្រូវព្យាយាមបន្ថែម (Grade F)";
+        }
+
+        function downloadResult() {
+            html2canvas(document.getElementById('cert-area'), { scale: 2 }).then(canvas => {
+                const link = document.createElement('a'); 
+                link.download = `Result_${student.name}.png`; 
+                link.href = canvas.toDataURL(); 
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
